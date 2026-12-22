@@ -84,7 +84,7 @@ export default function Menu({ onSolo }: Props) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
       >
-        Tonight&rsquo;s programme
+        Your booth awaits
       </motion.p>
       <motion.h1
         className="mb-8 mt-2 text-center font-display text-4xl italic text-champagne sm:text-5xl"

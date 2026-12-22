@@ -88,7 +88,7 @@ export default function Opening({ onEnter }: { onEnter: () => void }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 3.1, duration: 0.8 }}
         >
-          Take your bow
+          Draw the curtain, strike a pose
         </motion.p>
 
         <motion.button
