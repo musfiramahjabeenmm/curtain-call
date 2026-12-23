@@ -5,6 +5,7 @@
 ### A vintage photobooth in your browser
 
 *Strike a pose.*
+🎭 **[Try Curtain Call live](https://curtain-call-iota.vercel.app)**
 
 </div>
 
@@ -28,7 +29,7 @@ Curtain Call brings the old-time photobooth online. The red curtain parts, you c
 
 ## 🛠️ Built with
 
-React · TypeScript · Vite · Tailwind CSS · Framer Motion · Canvas · Web Audio · Supabase *(in progress)*
+React · TypeScript · Vite · Tailwind CSS · Framer Motion · Canvas · Web Audio · Supabase 
 
 ## 🚀 Getting started
 
