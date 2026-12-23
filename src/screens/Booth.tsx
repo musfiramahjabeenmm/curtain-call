@@ -19,13 +19,16 @@ function Screw({ className }: { className: string }) {
 }
 
 interface Props {
-  onDone: (shots: HTMLCanvasElement[]) => void
-  onBack: () => void
+   half: boolean
+   guide?: HTMLCanvasElement[]
+   lockedFilter?: FilterId
+   onDone: (shots: HTMLCanvasElement[], filter: FilterId) => void
+   onBack: () => void
 }
 
-export default function Booth({ onDone, onBack }: Props) {
+export default function Booth({ half,guide, lockedFilter,onDone, onBack }: Props) {
   const { videoRef, status: camStatus, error: camError, retry: camRetry, capture } = useCamera() 
-  const [filterId, setFilterId] = useState<FilterId>('noir')
+  const [filterId, setFilterId] = useState<FilterId>(lockedFilter ?? 'noir')    
   const filter = useMemo(() => FILTERS.find((f) => f.id === filterId) ?? FILTERS[0], [filterId])
   const [running, setRunning] = useState(false)
   const [count, setCount] = useState<number | null>(null)
@@ -59,7 +62,7 @@ export default function Booth({ onDone, onBack }: Props) {
       }
       setCount(null)
 
-      const photo = capture(FRAME_W, FRAME_H, filter)
+      const photo = capture(half ? FRAME_W / 2 : FRAME_W, FRAME_H, filter)
       if (!photo) {
         setRunning(false)
         return
@@ -74,7 +77,7 @@ export default function Booth({ onDone, onBack }: Props) {
       await wait(i < TOTAL - 1 ? 1400 : 1000)
       if (cancelled.current) return
     }
-    onDone(shots)
+    onDone(shots, filterId)
   }
 
   const caption = !running
@@ -100,7 +103,7 @@ export default function Booth({ onDone, onBack }: Props) {
         >
           &lsaquo; Back
         </button>
-        <span className="font-label text-[12px] uppercase tracking-[0.3em] text-gold">Solo</span>
+        <span className="font-label text-[12px] uppercase tracking-[0.3em] text-gold">{half ? 'Half & Half' : 'Solo'}</span>
         <span className="w-12" />
       </div>
 
@@ -127,12 +130,25 @@ export default function Booth({ onDone, onBack }: Props) {
 
         <div className="relative aspect-[3/2] w-full overflow-hidden rounded-xl border-[3px] border-gold/60 bg-black">
           <video
-            ref={videoRef}
-            playsInline
-            muted
-            className="absolute inset-0 h-full w-full object-cover"
-            style={{ transform: 'scaleX(-1)', filter: cssFilter(filter), transition: 'filter 0.4s ease' }}
-          />
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                className={`absolute inset-y-0 h-full w-1/2 object-cover ${guide ? 'right-0' : half ? 'left-0' : 'left-0 !w-full'}`}
+                style={{ transform: 'scaleX(-1)', filter: cssFilter(filter), transition: 'filter 0.4s ease' }}
+              />
+              {half && guide && (
+                <img
+                  src={guide[Math.max(shotNo - 1, 0)].toDataURL()}
+                  alt="Their half"
+                  className="absolute inset-y-0 left-0 h-full w-1/2 object-cover"
+                />
+              )}
+              {half && !guide && (
+                <div className="absolute inset-y-0 right-0 grid w-1/2 place-items-center border-l border-dashed border-gold font-display italic text-champagne/60">
+                  Their half
+                </div>
+              )}
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0"
@@ -234,6 +250,7 @@ export default function Booth({ onDone, onBack }: Props) {
 
         <div
           role="radiogroup"
+          hidden={Boolean(guide)}
           aria-label="Filter"
           className="mt-4 flex items-center justify-between gap-1 rounded-full border border-gold/30 bg-black/30 p-1"
         >
